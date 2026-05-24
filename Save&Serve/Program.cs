@@ -2,12 +2,9 @@
 using Domain.Entities;
 using E_Commerce.Extensions;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.OpenApi.Models;
-using Persistance;
 using Persistance.Repositories;
 using Persistance.Services;
-using Presentaion;
 using Servcies;
 using Servcies.Abstractions;
 using Services;
@@ -23,16 +20,10 @@ public class Program
 
         var builder = WebApplication.CreateBuilder(args);
 
-        // 1. Infrastructure (DB + Identity + JWT)
+        // 1. Infrastructure (هذا السطر غالباً يعرف Bearer بالفعل)
         builder.Services.AddInfraStructureServices(builder.Configuration);
 
-
-        builder.Services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-        });
+        // تم حذف بلوك AddAuthentication اليدوي من هنا لمنع خطأ 'Scheme already exists'
 
         // 2. Repositories
         builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
@@ -43,6 +34,7 @@ public class Program
         builder.Services.AddScoped<IFoodItemRepository, FoodItemRepository>();
         builder.Services.AddScoped<IBasketRepository, BasketRepository>();
         builder.Services.AddMemoryCache();
+
         // 3. Services
         builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
         builder.Services.AddScoped<IOrderService, OrderService>();
@@ -58,12 +50,11 @@ public class Program
         builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
         builder.Services.AddAutoMapper(typeof(Servcies.AssemblyRefernce).Assembly);
 
-
         // 4. Controllers
         builder.Services.AddControllers()
-      .AddApplicationPart(typeof(Presentaion.AssemblyReference).Assembly);
+            .AddApplicationPart(typeof(Presentaion.AssemblyReference).Assembly);
 
-        // 5. CORS - يقبل أي origin عشان الـ Frontend
+        // 5. CORS
         builder.Services.AddCors(options =>
             options.AddPolicy("AllowFrontend", policy =>
                 policy.SetIsOriginAllowed(_ => true)
@@ -71,7 +62,7 @@ public class Program
                       .AllowAnyHeader()
                       .AllowCredentials()));
 
-        // 6. Swagger + JWT Button
+        // 6. Swagger
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen(c =>
         {
@@ -97,22 +88,15 @@ public class Program
 
         var app = builder.Build();
 
-        // 7. Seed Database (Identity Roles + Default Data)
+        // 7. Seed Database
         using (var scope = app.Services.CreateScope())
         {
             var services = scope.ServiceProvider;
             try
             {
                 var initializer = services.GetRequiredService<IDbInitializer>();
-
-
                 await initializer.InitializeAsync();
-
-
                 await initializer.InitializeIdentityAsync();
-
-
-                // await app.SeedDbAsync(); 
             }
             catch (Exception ex)
             {
@@ -121,16 +105,13 @@ public class Program
             }
         }
 
-        // 8. Middleware Pipeline
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();
             app.UseSwaggerUI();
         }
 
-
         app.UseRouting();
-
         app.UseCors("AllowFrontend");
         app.UseAuthentication();
         app.UseAuthorization();

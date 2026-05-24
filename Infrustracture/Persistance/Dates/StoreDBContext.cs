@@ -15,7 +15,7 @@ public class StoreDBContext : DbContext
     public DbSet<DeliveryPartner> DeliveryPartners => Set<DeliveryPartner>();
     public DbSet<FoodItem> FoodItems => Set<FoodItem>();
     public DbSet<Order> Orders => Set<Order>();
-    
+
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Category> Categories => Set<Category>();
 

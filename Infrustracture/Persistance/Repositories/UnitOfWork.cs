@@ -1,16 +1,11 @@
-﻿using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Domain.Contracts;
+﻿using Domain.Contracts;
 using Domain.Entities;
 using Persistance.Dates;
+using System.Collections.Concurrent;
 
 namespace Persistance.Repositories
 {
-    public class UnitOfWork: IUnitOfWork
+    public class UnitOfWork : IUnitOfWork
     {
         private readonly StoreDBContext _storeDBContext;
         private readonly ConcurrentDictionary<string, object> _Repositories;

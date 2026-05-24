@@ -5,11 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Persistance.Dates;
 using Shared;
 using Shared.Fooditem;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Persistance.Repositories
 {
@@ -18,7 +13,7 @@ namespace Persistance.Repositories
         private readonly StoreDBContext _context;
         private readonly IMapper _mapper;
 
-        public FoodItemRepository(StoreDBContext context,IMapper  mapper)
+        public FoodItemRepository(StoreDBContext context, IMapper mapper)
         {
             _context = context;
             _mapper = mapper;

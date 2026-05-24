@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Domain.Entities;
+﻿using Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,9 +13,9 @@ namespace Persistance.Identity
             // Configure User
             builder.Entity<User>(entity =>
             {
-                
+
                 entity.Property(u => u.Role).HasMaxLength(50);
-               
+
                 entity.Property(u => u.AddressText).HasMaxLength(500);
             });
 

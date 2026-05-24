@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Shared.Charity
+﻿namespace Shared.Charity
 {
     public record CharityDto
     {
@@ -15,4 +9,3 @@ namespace Shared.Charity
         public string Mission { get; init; } = string.Empty;
     }
 }
- 

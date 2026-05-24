@@ -49,7 +49,7 @@ public class RestaurantService : IRestaurantService
 
         var restaurant = new Restaurant
         {
-            UserId = userId, 
+            UserId = userId,
             OpeningHours = dto.OpeningHours,
             ClosingHours = dto.ClosingHours,
             Type = dto.Type,
@@ -61,7 +61,7 @@ public class RestaurantService : IRestaurantService
 
         return MapToDto(restaurant);
     }
-   
+
 
     public async Task<RestaurantDto> UpdateAsync(int id, UpdateRestaurantDto dto)
     {
@@ -71,7 +71,7 @@ public class RestaurantService : IRestaurantService
         restaurant.OpeningHours = dto.OpeningHours ?? restaurant.OpeningHours;
         restaurant.ClosingHours = dto.ClosingHours ?? restaurant.ClosingHours;
         restaurant.Type = dto.Type ?? restaurant.Type;
-        if (dto.Rating != default(decimal)) 
+        if (dto.Rating != default(decimal))
             restaurant.Rating = (decimal)dto.Rating;
 
         _restaurantRepository.Update(restaurant);

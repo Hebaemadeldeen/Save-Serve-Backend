@@ -4,11 +4,6 @@ using Domain.Entities;
 using Domain.Entities.OrderEntities;
 using Servcies.Abstractions;
 using Shared.Order;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Servcies
 {

@@ -1,17 +1,10 @@
 ﻿using Domain.Contracts;
 using Domain.Entities;
 using Microsoft.Extensions.Caching.Memory;
-using StackExchange.Redis;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace Persistance.Repositories
 {
- 
+
 
     public class BasketRepository : IBasketRepository
     {

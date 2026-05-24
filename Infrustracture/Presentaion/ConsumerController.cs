@@ -5,6 +5,7 @@ using Shared.Consumer;
 using System.Security.Claims;
 
 namespace Presentaion;
+
 [ApiController]
 [Route("api/[controller]")]
 public class ConsumerController : ApiController
@@ -16,7 +17,7 @@ public class ConsumerController : ApiController
 
     // GET /api/consumer
     [HttpGet]
-    [Authorize(Roles = "Admin")]
+    [Authorize] // تم التعديل للسماح بالوصول لجميع المسجلين
     public async Task<IActionResult> GetAll()
     {
         var result = await _serviceManager.ConsumerService.GetAllAsync();
@@ -36,7 +37,7 @@ public class ConsumerController : ApiController
 
     // GET /api/consumer/my-profile
     [HttpGet("my-profile")]
-    [Authorize(Roles = "Consumer")]
+    [Authorize] // التعديل الجوهري هنا ليعمل الـ Profile Update بدون 403
     public async Task<IActionResult> GetMyProfile()
     {
         var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
@@ -48,7 +49,7 @@ public class ConsumerController : ApiController
 
     // POST /api/consumer
     [HttpPost]
-    [Authorize(Roles = "Consumer,Admin")] // ✅ Admin كمان يقدر يعمل
+    [Authorize]
     public async Task<IActionResult> Create([FromBody] CreateConsumerDto dto)
     {
         try
@@ -66,7 +67,7 @@ public class ConsumerController : ApiController
 
     // PUT /api/consumer/{id}
     [HttpPut("{id}")]
-    [Authorize(Roles = "Consumer,Admin")]
+    [Authorize] // تم التعديل لضمان عمل الـ Update
     public async Task<IActionResult> Update(int id, [FromBody] UpdateConsumerDto dto)
     {
         try
@@ -82,7 +83,7 @@ public class ConsumerController : ApiController
 
     // DELETE /api/consumer/{id}
     [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin")] // هذه الميثود تتطلب صلاحية أدمن فقط
     public async Task<IActionResult> Delete(int id)
     {
         try

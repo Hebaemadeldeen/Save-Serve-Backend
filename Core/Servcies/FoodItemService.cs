@@ -4,15 +4,10 @@ using Domain.Entities;
 using Servcies.Abstractions;
 using Shared;
 using Shared.Fooditem;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Servcies
 {
-    public class FoodItemService(IFoodItemRepository foodItemRepository , IRestaurantRepository restaurantRepository , IMapper mapper ,IUnitOfWork unitOfWork) : IFoodItemService
+    public class FoodItemService(IFoodItemRepository foodItemRepository, IRestaurantRepository restaurantRepository, IMapper mapper, IUnitOfWork unitOfWork) : IFoodItemService
     {
         //private readonly IFoodItemRepository _foodRepo;
         //private readonly IRepository<FoodItem, int> _baseRepo;
@@ -80,7 +75,7 @@ namespace Servcies
             var entity = mapper.Map<FoodItem>(dto);
             entity.RestaurantId = restaurantId;
 
-            await unitOfWork.GetRepository<FoodItem ,int>().AddAsync(entity);
+            await unitOfWork.GetRepository<FoodItem, int>().AddAsync(entity);
             await unitOfWork.SaveChangesAsync();
 
             return await foodItemRepository.GetByIdAsync(entity.Id);
@@ -95,7 +90,7 @@ namespace Servcies
             string userId,
             string role)
         {
-            var entity = await unitOfWork.GetRepository<FoodItem ,int>().GetByIdAsync(id);
+            var entity = await unitOfWork.GetRepository<FoodItem, int>().GetByIdAsync(id);
 
             if (entity == null)
                 throw new Exception("Food item not found");
@@ -111,7 +106,7 @@ namespace Servcies
 
             mapper.Map(dto, entity);
 
-            unitOfWork.GetRepository<FoodItem ,int >().Update(entity);
+            unitOfWork.GetRepository<FoodItem, int>().Update(entity);
             await unitOfWork.SaveChangesAsync();
 
             return await foodItemRepository.GetByIdAsync(entity.Id);

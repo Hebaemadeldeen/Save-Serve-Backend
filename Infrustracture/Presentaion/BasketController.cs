@@ -2,15 +2,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Services.Abstractions;
 using Shared.Basket;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Presentaion
 {
-    
+
     [ApiController]
     [Route("api/[controller]")]
     public class BasketController(IServiceManager ServiceManager) : ApiController

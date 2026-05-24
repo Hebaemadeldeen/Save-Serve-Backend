@@ -2,13 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Services.Abstractions;
 using Shared.Restaurant;
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
 using System.Security.Claims;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Presentaion
 {
@@ -92,7 +87,7 @@ namespace Presentaion
         [Authorize(Roles = "Restaurant")]
         public async Task<IActionResult> Create([FromBody] CreateRestaurantDto dto)
         {
-           
+
             var userId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
                          ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
@@ -108,12 +103,12 @@ namespace Presentaion
             }
             catch (Exception ex)
             {
-               
+
                 var message = ex.InnerException?.Message ?? ex.Message;
                 return BadRequest(new { success = false, message = message });
             }
         }
-        
+
 
         // PUT: api/restaurant/5
         [HttpPut("{id}")]
@@ -147,4 +142,4 @@ namespace Presentaion
             }
         }
     }
-    }
+}

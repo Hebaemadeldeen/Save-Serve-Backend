@@ -1,6 +1,7 @@
 ﻿using Domain.Contracts;
 using Domain.Entities;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http; // <--- ضروري جداً عشان الـ WriteAsync
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -12,59 +13,77 @@ using StackExchange.Redis;
 using System.Security.Claims;
 using System.Text;
 
-namespace E_Commerce.Extensions;
-
-public static class InfraStructureServiceExtensions
+namespace E_Commerce.Extensions
 {
-    public static IServiceCollection AddInfraStructureServices(
-        this IServiceCollection services,
-        IConfiguration configuration)
+    public static class InfraStructureServiceExtensions
     {
-        services.AddScoped<IDbInitializer, DbInitializer>();
-        services.AddScoped<IUnitOfWork, UnitOfWork>();
-
-        services.AddDbContext<StoreDBContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
-
-        services.AddDbContext<StoreIdentityContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("IdentityConnection")));
-        services.AddSingleton<IConnectionMultiplexer>(
-               _ => ConnectionMultiplexer.Connect(configuration.GetConnectionString("Redis")!));
-
-        // ✅ JWT الأول عشان يكون هو الـ default scheme
-        services.AddAuthentication(options =>
+        public static IServiceCollection AddInfraStructureServices(
+            this IServiceCollection services,
+            IConfiguration configuration)
         {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-        .AddJwtBearer(options =>
-        {
-            options.TokenValidationParameters = new TokenValidationParameters
+            services.AddScoped<IDbInitializer, DbInitializer>();
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            services.AddDbContext<StoreDBContext>(options =>
+                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+
+            services.AddDbContext<StoreIdentityContext>(options =>
+                options.UseSqlServer(configuration.GetConnectionString("IdentityConnection")));
+
+            services.AddSingleton<IConnectionMultiplexer>(
+                   _ => ConnectionMultiplexer.Connect(configuration.GetConnectionString("Redis")!));
+
+            // JWT Configuration
+            services.AddAuthentication(options =>
             {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                ValidIssuer = configuration["JwtSettings:Issuer"],
-                ValidAudience = configuration["JwtSettings:Audience"],
-                IssuerSigningKey = new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(configuration["JwtSettings:SecretKey"]!)),
-                RoleClaimType = ClaimTypes.Role
-            };
-        });
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = configuration["JwtSettings:Issuer"],
+                    ValidAudience = configuration["JwtSettings:Audience"],
+                    IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(configuration["JwtSettings:SecretKey"]!)),
+                    RoleClaimType = ClaimTypes.Role
+                };
 
-       
-        services.AddIdentity<User, IdentityRole>(options =>
-        {
-            options.Password.RequireDigit = true;
-            options.Password.RequireUppercase = false;
-            options.Password.RequireLowercase = false;
-            options.Password.RequireNonAlphanumeric = false;
-            options.Password.RequiredLength = 8;
-        })
-        .AddEntityFrameworkStores<StoreIdentityContext>()
-        .AddDefaultTokenProviders();
+                // التعديل السحري هنا:
+                options.Events = new JwtBearerEvents
+                {
+                    OnChallenge = context =>
+                    {
+                        // منع الـ Redirect التلقائي لصفحة Login غير الموجودة
+                        context.HandleResponse();
 
-        return services;
+                        // إرسال 401 Unauthorized بدلاً من 404
+                        context.Response.StatusCode = 401;
+                        context.Response.ContentType = "application/json";
+
+                        // رسالة للـ Frontend عشان يفهم إن التوكن فيه مشكلة
+                        return context.Response.WriteAsync("{\"error\": \"Unauthorized - Please provide a valid token\"}");
+                    }
+                };
+            });
+
+            services.AddIdentity<User, IdentityRole>(options =>
+            {
+                options.Password.RequireDigit = true;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequiredLength = 8;
+            })
+            .AddEntityFrameworkStores<StoreIdentityContext>()
+            .AddDefaultTokenProviders();
+
+            return services;
+        }
     }
 }

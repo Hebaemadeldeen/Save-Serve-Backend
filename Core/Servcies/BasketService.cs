@@ -3,11 +3,6 @@ using Domain.Contracts;
 using Domain.Entities;
 using Servcies.Abstractions;
 using Shared.Basket;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Servcies
 {

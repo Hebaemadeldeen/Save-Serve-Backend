@@ -1,5 +1,4 @@
-﻿using Domain.Entities;
-using Domain.Entities.OrderEntities;
+﻿using Domain.Entities.OrderEntities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
