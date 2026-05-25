@@ -3,20 +3,17 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Persistance.Identity;
 
 #nullable disable
 
-namespace Persistance.Migrations.Identity
+namespace Persistance.Migrations.StoreIdentity
 {
     [DbContext(typeof(StoreIdentityContext))]
-    [Migration("20260426212228_InitialIdentityMigration")]
-    partial class InitialIdentityMigration
+    partial class StoreIdentityContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder

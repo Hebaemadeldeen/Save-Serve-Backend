@@ -16,14 +16,30 @@ public class Program
 {
     public static async Task Main(string[] args)
     {
+        // لضمان عدم حدوث تعارض في مسميات الـ Claims
         System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
         var builder = WebApplication.CreateBuilder(args);
 
-        // 1. Infrastructure (هذا السطر غالباً يعرف Bearer بالفعل)
+        // 1. Infrastructure
         builder.Services.AddInfraStructureServices(builder.Configuration);
 
-        // تم حذف بلوك AddAuthentication اليدوي من هنا لمنع خطأ 'Scheme already exists'
+        // 🌟 [الإضافة الجديدة لحل المشكلة] 🌟
+        // إجبار الـ Identity إنها ترجع خطأ 401 و 403 بدل ما تعمل Redirect لصفحة HTML
+        builder.Services.ConfigureApplicationCookie(options =>
+        {
+            options.Events.OnRedirectToLogin = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            };
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
+        });
+        // 🌟 [نهاية الإضافة] 🌟
 
         // 2. Repositories
         builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
@@ -111,9 +127,10 @@ public class Program
             app.UseSwaggerUI();
         }
 
+        // الترتيب الحاسم للـ Middleware
         app.UseRouting();
         app.UseCors("AllowFrontend");
-        app.UseAuthentication();
+        app.UseAuthentication(); // ضروري جداً قبل التفويض
         app.UseAuthorization();
         app.MapControllers();
 

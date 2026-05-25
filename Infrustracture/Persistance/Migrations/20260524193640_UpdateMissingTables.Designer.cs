@@ -9,11 +9,11 @@ using Persistance.Dates;
 
 #nullable disable
 
-namespace Persistance.Migrations.Store
+namespace Persistance.Migrations
 {
     [DbContext(typeof(StoreDBContext))]
-    [Migration("20260426212217_InitialStoreMigration")]
-    partial class InitialStoreMigration
+    [Migration("20260524193640_UpdateMissingTables")]
+    partial class UpdateMissingTables
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

@@ -15,18 +15,16 @@ public class ConsumerController : ApiController
     public ConsumerController(IServiceManager serviceManager)
         => _serviceManager = serviceManager;
 
-    // GET /api/consumer
     [HttpGet]
-    [Authorize] // تم التعديل للسماح بالوصول لجميع المسجلين
+    [Authorize(AuthenticationSchemes = "Bearer")]
     public async Task<IActionResult> GetAll()
     {
         var result = await _serviceManager.ConsumerService.GetAllAsync();
         return Ok(new { success = true, data = result });
     }
 
-    // GET /api/consumer/{id}
     [HttpGet("{id}")]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Bearer")]
     public async Task<IActionResult> GetById(int id)
     {
         var result = await _serviceManager.ConsumerService.GetByIdAsync(id);
@@ -35,9 +33,8 @@ public class ConsumerController : ApiController
             : Ok(new { success = true, data = result });
     }
 
-    // GET /api/consumer/my-profile
     [HttpGet("my-profile")]
-    [Authorize] // التعديل الجوهري هنا ليعمل الـ Profile Update بدون 403
+    [Authorize(AuthenticationSchemes = "Bearer")]
     public async Task<IActionResult> GetMyProfile()
     {
         var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value!;
@@ -47,9 +44,8 @@ public class ConsumerController : ApiController
             : Ok(new { success = true, data = result });
     }
 
-    // POST /api/consumer
     [HttpPost]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Bearer")]
     public async Task<IActionResult> Create([FromBody] CreateConsumerDto dto)
     {
         try
@@ -65,9 +61,8 @@ public class ConsumerController : ApiController
         }
     }
 
-    // PUT /api/consumer/{id}
     [HttpPut("{id}")]
-    [Authorize] // تم التعديل لضمان عمل الـ Update
+    [Authorize(AuthenticationSchemes = "Bearer")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateConsumerDto dto)
     {
         try
@@ -81,9 +76,8 @@ public class ConsumerController : ApiController
         }
     }
 
-    // DELETE /api/consumer/{id}
     [HttpDelete("{id}")]
-    [Authorize(Roles = "Admin")] // هذه الميثود تتطلب صلاحية أدمن فقط
+    [Authorize(Roles = "Admin", AuthenticationSchemes = "Bearer")]
     public async Task<IActionResult> Delete(int id)
     {
         try
