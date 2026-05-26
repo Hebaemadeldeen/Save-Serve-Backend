@@ -1,21 +1,26 @@
-﻿namespace Domain.Entities
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using Domain.Entities;
+
+namespace Domain.Entities
 {
-    // Domain/Entities/FoodItem.cs
     public class FoodItem : BaseEntity<int>
     {
-        public int RestaurantId { get; set; } // FK to Restaurant
-        public string Name { get; set; }
-        public string Status { get; set; } // Available/Reserved/Expired
+        public string Name { get; set; } = string.Empty;
+        public string Status { get; set; } = "Available";
         public decimal Price { get; set; }
         public DateTime ExpiryDate { get; set; }
         public int QuantityAvailable { get; set; }
-        public int CategoryId { get; set; }
-        public string Description { get; set; }
+        public string Description { get; set; } = string.Empty;
         public decimal DiscountPercent { get; set; }
 
-        // Navigation
-        public Restaurant Restaurant { get; set; }
-        public Category Category { get; set; }
-        //public ICollection<FoodOrder> FoodOrders { get; set; } // Mapping table
+        // العلاقة مع المطعم
+        public int RestaurantId { get; set; }
+        [ForeignKey("RestaurantId")] // ── 🎯 ده السطر اللي بيشيل الـ RestaurantId1
+        public Restaurant Restaurant { get; set; } = null!;
+
+        // العلاقة مع التصنيف
+        public int CategoryId { get; set; }
+        [ForeignKey("CategoryId")] // ── 🎯 ده السطر اللي بيشيل الـ CategoryId1
+        public Category Category { get; set; } = null!;
     }
 }

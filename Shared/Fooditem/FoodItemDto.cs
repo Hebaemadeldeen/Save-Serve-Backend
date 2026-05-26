@@ -1,4 +1,5 @@
-﻿namespace Shared.Fooditem
+﻿#nullable disable
+namespace Shared.Fooditem
 {
     public class FoodItemDto
     {
@@ -9,7 +10,7 @@
         public int QuantityAvailable { get; set; }
         public DateTime ExpiryDate { get; set; }
         public decimal DiscountPercent { get; set; }
-
+        public int RestaurantId { get; set; } // ضروري للربط
         public string RestaurantName { get; set; }
         public string CategoryName { get; set; }
     }

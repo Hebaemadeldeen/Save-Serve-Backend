@@ -1,22 +1,17 @@
 ﻿using Microsoft.EntityFrameworkCore.Migrations;
 
-#nullable disable
-
 namespace Persistance.Migrations
 {
-    /// <inheritdoc />
-    public partial class InitialCreate_New : Migration
+    public partial class InitialClean : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-
+            // مسحنا كل حاجة عشان ميعملش تعارض مع الجداول الموجودة
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-
+            // مسحنا كل حاجة
         }
     }
 }

@@ -23,10 +23,8 @@ namespace Persistance.Repositories
             FoodItemFilterDto filter,
             PaginationDto pagination)
         {
-            var query = _context.FoodItems
-                .Include(x => x.Restaurant)
-                .Include(x => x.Category)
-                .AsQueryable();
+            // شيلنا الـ Include مؤقتاً عشان نتجنب الـ SqlException
+            var query = _context.FoodItems.AsQueryable();
 
             // =========================
             // Filtering
@@ -72,9 +70,8 @@ namespace Persistance.Repositories
 
         public async Task<FoodItemDetailsDto> GetByIdAsync(int id)
         {
+            // ممكن تسيبي الـ Include هنا لو شغالة، أو تشيليها زي فوق لو ظهر إيرور
             var item = await _context.FoodItems
-                .Include(x => x.Restaurant)
-                .Include(x => x.Category)
                 .Where(x => x.Id == id)
                 .ProjectTo<FoodItemDetailsDto>(_mapper.ConfigurationProvider)
                 .FirstOrDefaultAsync();

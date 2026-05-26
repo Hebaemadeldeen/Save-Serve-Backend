@@ -12,8 +12,8 @@ using Persistance.Dates;
 namespace Persistance.Migrations
 {
     [DbContext(typeof(StoreDBContext))]
-    [Migration("20260524192543_InitialCreate_New")]
-    partial class InitialCreate_New
+    [Migration("20260525231638_InitialClean")]
+    partial class InitialClean
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
